@@ -1,164 +1,104 @@
-//! SigmaOS-flatpak-sandbox-management — CLI over the persistent management store.
+// SPDX-License-Identifier: GPL-3.0-or-later
+//! sigmaos-flatpak — sandbox inventory CLI.
 //!
-//! Commands:
-//!   management add <id> <name> [kind] [detail]
-//!   management list
-//!   event add <id> <subject> [detail] [timestamp]
-//!   event list
-//!   stats
-//!
-//! Store location: `--store PATH`, `$SIGMAOS_FLATPAK_SANDBOX_MANAGEMENT_STORE`, else
-//! `$XDG_STATE_HOME/sigmaos/flatpak-sandbox-management.db`.
+//! Usage:
+//!   sigmaos-flatpak list              # installed apps
+//!   sigmaos-flatpak perms <app-id>    # permissions summary + risks
+//!   sigmaos-flatpak risky             # apps with risky permissions
+//!   sigmaos-flatpak overrides <app>   # overrides
+//!   sigmaos-flatpak available         # flatpak presence check
 
-use std::path::PathBuf;
+use flatpak_sandbox_management as lib;
 use std::process::ExitCode;
-use std::time::{SystemTime, UNIX_EPOCH};
-
-use flatpak_sandbox_management::{Event, FlatpakSandboxManagement, Management};
-
-fn fail(msg: impl std::fmt::Display) -> ExitCode {
-    eprintln!("sigmaos-flatpak-sandbox-management: {msg}");
-    ExitCode::FAILURE
-}
-
-fn usage() -> ! {
-    eprintln!(
-        "usage: sigmaos-flatpak-sandbox-management [--store PATH] <command>\n\
-         \n\
-         commands:\n\
-         \x20 management add <id> <name> [kind] [detail]\n\
-         \x20 management list\n\
-         \x20 event add <id> <subject> [detail] [timestamp]\n\
-         \x20 event list\n\
-         \x20 stats"
-    );
-    std::process::exit(2);
-}
-
-fn store_path(args: &[String]) -> Result<(PathBuf, Vec<String>), ExitCode> {
-    let mut path = std::env::var("SIGMAOS_FLATPAK_SANDBOX_MANAGEMENT_STORE")
-        .map(PathBuf::from)
-        .ok()
-        .or_else(|| {
-            std::env::var("XDG_STATE_HOME")
-                .ok()
-                .map(|d| PathBuf::from(d).join("sigmaos/flatpak-sandbox-management.db"))
-        })
-        .or_else(|| {
-            std::env::var("HOME").ok().map(|h| {
-                PathBuf::from(h).join(".local/state/sigmaos/flatpak-sandbox-management.db")
-            })
-        })
-        .unwrap_or_else(|| PathBuf::from("flatpak-sandbox-management.db"));
-    let mut rest = Vec::new();
-    let mut it = args.iter();
-    while let Some(a) = it.next() {
-        if a == "--store" {
-            match it.next() {
-                Some(p) => path = PathBuf::from(p),
-                None => return Err(fail("--store requires a path")),
-            }
-        } else {
-            rest.push(a.clone());
-        }
-    }
-    Ok((path, rest))
-}
-
-fn now() -> u64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|d| d.as_secs())
-        .unwrap_or(0)
-}
 
 fn main() -> ExitCode {
-    let args: Vec<String> = std::env::args().skip(1).collect();
-    if args.iter().any(|a| a == "--help" || a == "-h") {
-        usage();
+    let args: Vec<String> = std::env::args().collect();
+    let cmd = args.get(1).map(String::as_str).unwrap_or("list");
+    if !lib::available() && cmd != "available" {
+        eprintln!("flatpak not installed");
+        return ExitCode::FAILURE;
     }
-    let (path, rest) = match store_path(&args) {
-        Ok(v) => v,
-        Err(code) => return code,
-    };
-    let mut store = match FlatpakSandboxManagement::load_from(&path) {
-        Ok(s) => s,
-        Err(e) => return fail(format!("cannot load {}: {e}", path.display())),
-    };
-    let (cmd, rest) = match rest.split_first() {
-        Some((c, sub)) => (c.as_str(), sub),
-        None => usage(),
-    };
-
-    let mut dirty = false;
     match cmd {
-        "management" => match rest.first().map(String::as_str) {
-            Some("add") => {
-                let (id, name) = match (rest.get(1), rest.get(2)) {
-                    (Some(i), Some(n)) => (i.clone(), n.clone()),
-                    _ => usage(),
-                };
-                let kind = rest.get(3).cloned().unwrap_or_else(|| "default".into());
-                let detail = rest.get(4).cloned().unwrap_or_default();
-                match store.add_management(Management {
-                    id,
-                    name,
-                    kind,
-                    detail,
-                }) {
-                    Ok(()) => dirty = true,
-                    Err(e) => return fail(e),
-                }
+        "available" => {
+            if lib::available() {
+                println!("flatpak available");
+                ExitCode::SUCCESS
+            } else {
+                println!("flatpak missing");
+                ExitCode::FAILURE
             }
-            Some("list") => {
-                for it in store.managements() {
-                    println!("{}\t{}\t{}\t{}", it.id, it.name, it.kind, it.detail);
-                }
-            }
-            _ => usage(),
-        },
-        "event" => match rest.first().map(String::as_str) {
-            Some("add") => {
-                let (id, subject) = match (rest.get(1), rest.get(2)) {
-                    (Some(i), Some(s)) => (i.clone(), s.clone()),
-                    _ => usage(),
-                };
-                let detail = rest.get(3).cloned().unwrap_or_default();
-                let timestamp = match rest.get(4) {
-                    Some(t) => match t.parse::<u64>() {
-                        Ok(v) => v,
-                        Err(_) => return fail(format!("invalid timestamp: {t}")),
-                    },
-                    None => now(),
-                };
-                match store.add_event(Event {
-                    id,
-                    subject,
-                    detail,
-                    timestamp,
-                }) {
-                    Ok(()) => dirty = true,
-                    Err(e) => return fail(e),
-                }
-            }
-            Some("list") => {
-                for e in store.events() {
-                    println!("{}\t{}\t{}\t{}", e.id, e.subject, e.timestamp, e.detail);
-                }
-            }
-            _ => usage(),
-        },
-        "stats" => {
-            println!("managements: {}", store.management_count());
-            println!("events: {}", store.event_count());
         }
-        _ => usage(),
-    }
-
-    if dirty {
-        if let Err(e) = store.save_to(&path) {
-            return fail(format!("cannot save {}: {e}", path.display()));
+        "list" => {
+            let apps = lib::installed();
+            for a in &apps {
+                println!("{:<45} {:<10} {}", a.app, a.branch, a.version);
+            }
+            println!("# {} app(s)", apps.len());
+            ExitCode::SUCCESS
+        }
+        "perms" => {
+            if args.len() < 3 {
+                return ExitCode::from(2);
+            }
+            match lib::app_permissions(&args[2]) {
+                Some(p) => {
+                    println!("sockets:      {}", p.sockets.join(", "));
+                    println!("devices:      {}", p.devices.join(", "));
+                    println!("filesystems:  {}", p.filesystems.join(", "));
+                    println!("system-bus:   {}", p.system_bus.len());
+                    println!("session-bus:  {}", p.session_bus.len());
+                    let risks = lib::permission_risks(&p);
+                    if risks.is_empty() {
+                        println!("risks:        none");
+                    } else {
+                        for r in &risks {
+                            println!("risk:         {r}");
+                        }
+                    }
+                    ExitCode::SUCCESS
+                }
+                None => {
+                    eprintln!("cannot get permissions for {}", args[2]);
+                    ExitCode::FAILURE
+                }
+            }
+        }
+        "risky" => {
+            let apps = lib::installed();
+            let mut risky_count = 0;
+            for a in &apps {
+                if let Some(p) = lib::app_permissions(&a.app) {
+                    let risks = lib::permission_risks(&p);
+                    if !risks.is_empty() {
+                        risky_count += 1;
+                        println!("{}: {}", a.app, risks.join(", "));
+                    }
+                }
+            }
+            println!("# {risky_count} app(s) with risky permissions");
+            ExitCode::SUCCESS
+        }
+        "overrides" => {
+            if args.len() < 3 {
+                return ExitCode::from(2);
+            }
+            let out = std::process::Command::new("flatpak")
+                .args(["override", "--user", "--show", &args[2]])
+                .output();
+            match out {
+                Ok(o) if o.status.success() => {
+                    print!("{}", String::from_utf8_lossy(&o.stdout));
+                    ExitCode::SUCCESS
+                }
+                _ => {
+                    eprintln!("no overrides for {}", args[2]);
+                    ExitCode::SUCCESS
+                }
+            }
+        }
+        _ => {
+            eprintln!("usage: sigmaos-flatpak <list|perms|risky|overrides|available>");
+            ExitCode::from(2)
         }
     }
-    ExitCode::SUCCESS
 }
