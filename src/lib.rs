@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 //! SigmaOS-flatpak-sandbox-management — sandbox inventory & audit.
 //!
 //! Wraps flatpak CLI: list installed refs, permissions summary,
