@@ -1,6 +1,6 @@
 ---
 name: sigmaos-flatpak-sandbox-management-maintenance
-description: Maintain SigmaOS-flatpak-sandbox-management (system): Flatpak Sandbox Management
+description: "Maintain SigmaOS-flatpak-sandbox-management (system): Flatpak Sandbox Management"
 ---
 
 # SigmaOS-flatpak-sandbox-management Maintenance & Parity Skill
