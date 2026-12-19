@@ -109,6 +109,12 @@ pub fn parse_permissions(text: &str) -> Permissions {
                         .map(|s| s.trim().to_string())
                         .filter(|s| !s.is_empty())
                         .collect();
+                } else if k == "filesystems" {
+                    p.filesystems = val
+                        .split(';')
+                        .map(|s| s.trim().to_string())
+                        .filter(|s| !s.is_empty())
+                        .collect();
                 }
             }
             "Filesystems" => {
