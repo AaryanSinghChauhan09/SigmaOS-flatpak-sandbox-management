@@ -4,7 +4,7 @@ Flatpak Sandbox Management
 
 ## Overview
 
-`SigmaOS-flatpak-sandbox-management` is a SigmaOS component repository. It follows the fleet-wide
+`SigmaOS-flatpak-sandbox-management` — Flatpak Sandbox Management. It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, AAA-tested code, and SigmaOS identity only.
 
