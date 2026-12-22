@@ -1,6 +1,6 @@
 # SigmaOS-flatpak-sandbox-management
 
-- **Description:** Flatpak Sandbox Management
+- **Description:** Sandbox inventory & audit.
 - **Language:** rust · **Maturity:** Implemented
 - **Implementation:** Rust crate — 2 source file(s), ~367 non-empty LOC
 - **Tests:** `tests/` present

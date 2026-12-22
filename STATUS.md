@@ -4,7 +4,7 @@
 
 ## 1. Current Working Status
 
-- **Description:** Flatpak Sandbox Management
+- **Description:** Sandbox inventory & audit.
 - **Working State:** **Implemented & Tested**
 - **Component Metadata:** Name `SigmaOS-flatpak-sandbox-management` · Version `0.1.0` · Kind `deployment` · Category `Deployment`
 - **Declared Maturity:** `Implemented` | **Active Registry (`COMPONENTS-ACTIVE.toml`):** No

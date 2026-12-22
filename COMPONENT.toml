@@ -3,7 +3,7 @@ name = "SigmaOS-flatpak-sandbox-management"
 tier = 2
 stability = "beta"
 language = "rust"
-description = "Flatpak Sandbox Management"
+description = "Sandbox inventory & audit."
 upstream = []
 
 [contract]

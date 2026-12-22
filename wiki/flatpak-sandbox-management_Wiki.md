@@ -1,6 +1,6 @@
 # SigmaOS-flatpak-sandbox-management Component Wiki
 
-Flatpak Sandbox Management
+Sandbox inventory & audit.
 
 ## Component contract
 

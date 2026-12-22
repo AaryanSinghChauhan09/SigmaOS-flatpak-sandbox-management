@@ -1,10 +1,10 @@
 # SigmaOS-flatpak-sandbox-management
 
-Flatpak Sandbox Management
+Sandbox inventory & audit.
 
 ## Overview
 
-`SigmaOS-flatpak-sandbox-management` — Flatpak Sandbox Management. It follows the fleet-wide
+`SigmaOS-flatpak-sandbox-management` — Sandbox inventory & audit.. It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, AAA-tested code, and SigmaOS identity only.
 
