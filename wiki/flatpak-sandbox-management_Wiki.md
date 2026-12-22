@@ -4,7 +4,7 @@ Flatpak Sandbox Management
 
 ## Component contract
 
-- **Provides:** component
+- **Provides:** `sigmaos-flatpak-sandbox-management`
 - **Maturity:** Implemented
 - **Language:** rust
 
