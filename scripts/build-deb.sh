@@ -89,7 +89,7 @@ Section: utils
 Priority: optional
 Depends: libc6
 Description: Sandbox inventory & audit.
- Sandbox inventory & audit.
+ SigmaOS component: Sandbox inventory & audit.
 CTL
 
 PKG_DESC="$(sed -n 's/^Description: //p' "${STAGE}/DEBIAN/control" | head -1)"
