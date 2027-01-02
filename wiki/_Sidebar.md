@@ -1,6 +1,7 @@
 ## SigmaOS-flatpak-sandbox-management
 
 - [Home](Home.md)
+- [Development-Plan](Development-Plan.md) — SigmaOS-flatpak-sandbox-management — Development Plan
 - [flatpak-sandbox-management_Wiki](flatpak-sandbox-management_Wiki.md) — SigmaOS-flatpak-sandbox-management Component Wiki
 - [Regression-matrix](Regression-matrix.md) — SigmaOS-SigmaOS-flatpak-sandbox-management — Regression Matrix
 - [SIGMAOS-FLATPAK-SANDBOX-MANAGEMENT_Wiki](SIGMAOS-FLATPAK-SANDBOX-MANAGEMENT_Wiki.md) — SigmaOS-SigmaOS-flatpak-sandbox-management Component Wiki
