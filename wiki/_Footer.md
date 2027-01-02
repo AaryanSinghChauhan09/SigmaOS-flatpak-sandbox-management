@@ -1,0 +1,1 @@
+**SigmaOS-flatpak-sandbox-management** · [Repository](https://github.com/AaryanSinghChauhan09/SigmaOS-flatpak-sandbox-management) · [Issues](https://github.com/AaryanSinghChauhan09/SigmaOS-flatpak-sandbox-management/issues) · [SigmaOS Wiki](https://github.com/AaryanSinghChauhan09/SigmaOS/wiki)
